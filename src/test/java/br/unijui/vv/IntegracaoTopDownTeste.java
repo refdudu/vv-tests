@@ -49,4 +49,34 @@ public class IntegracaoTopDownTeste {
         assertThrows(IllegalArgumentException.class, () -> servico.agendar(p, quando, "Exame"));
         assertNull(repo.salva);
     }
+    
+    @Test
+    void deveFalharSeForaDoHorarioDaClinica() {
+        ValidadorStub validador = new ValidadorStub();
+        validador.horario = false;
+        RepositorioEspia repo = new RepositorioEspia();
+        ServicoPaciente servico = new ServicoPaciente(validador, repo);
+
+        Paciente p = new Paciente("p3", "Carlos", LocalDate.now().minusYears(30));
+        LocalDateTime quando = LocalDateTime.of(2025, 9, 8, 20, 0);
+
+        assertThrows(IllegalArgumentException.class, () -> servico.agendar(p, quando, "Urgência"));
+        assertNull(repo.salva);
+    }
+    
+    @Test
+    void deveFalharAoTentarAgendarNoPassado() {
+        ValidadorStub validador = new ValidadorStub();
+        RepositorioEspia repo = new RepositorioEspia();
+        ServicoPaciente servico = new ServicoPaciente(validador, repo);
+
+        Paciente p = new Paciente("p5", "Diana", LocalDate.now().minusYears(50));
+        LocalDateTime quandoNoPassado = LocalDateTime.now().minusDays(1);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            servico.agendar(p, quandoNoPassado, "Consulta Atrasada");
+        }, "Deveria lançar uma exceção para datas passadas.");
+
+        assertNull(repo.salva);
+    }
 }
