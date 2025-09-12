@@ -49,4 +49,36 @@ public class IntegracaoTopDownTeste {
         assertThrows(IllegalArgumentException.class, () -> servico.agendar(p, quando, "Exame"));
         assertNull(repo.salva);
     }
+        @Test
+    void deveFalharSeForaDoHorarioClinica() {
+        ValidadorStub validador = new ValidadorStub();
+        validador.horario = false;
+        RepositorioEspia repo = new RepositorioEspia();
+        ServicoPaciente servico = new ServicoPaciente(validador, repo);
+
+        Paciente p = new Paciente("p3", "Zezinho", LocalDate.now().minusYears(30));
+        LocalDateTime quando = LocalDateTime.of(2025, 9, 8, 23, 0);
+
+        assertThrows(IllegalArgumentException.class, () -> servico.agendar(p, quando, "Consulta Noturna"));
+        assertNull(repo.salva);
+    }
+
+    @Test
+    void devePermitirAgendarMaisDeUmaConsultaParaMesmoPaciente() {
+        ValidadorStub validador = new ValidadorStub();
+        RepositorioEspia repo = new RepositorioEspia();
+        ServicoPaciente servico = new ServicoPaciente(validador, repo);
+
+        Paciente p = new Paciente("p4", "Zeze", LocalDate.now().minusYears(40));
+        LocalDateTime quando1 = LocalDateTime.of(2025, 9, 9, 10, 0);
+        LocalDateTime quando2 = LocalDateTime.of(2025, 9, 10, 11, 0);
+
+        Consulta c1 = servico.agendar(p, quando1, "Checkup");
+        Consulta c2 = servico.agendar(p, quando2, "Retorno");
+
+        assertEquals("p4-1", c1.id());
+        assertEquals("p4-2", c2.id());
+        assertEquals(2, repo.contarPorPaciente("p4"));
+    }
+
 }
