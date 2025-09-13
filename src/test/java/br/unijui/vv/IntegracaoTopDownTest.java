@@ -109,20 +109,36 @@ public class IntegracaoTopDownTest {
     }
 
     @Test
-    void deveFalharSeForaDoHorario_Validador() {
+    void deveFalharSeForaDoHorario_Servico_Repo_Validador() {
         ValidadorSimples validador = new ValidadorSimples();
+        RepositorioConsultas repo = new RepositorioConsultasMemoria();
+        ServicoPaciente servico = new ServicoPaciente(validador, repo);
 
-        // segunda as 7h59
+        Paciente p = new Paciente("p1", "Alice", LocalDate.now().minusYears(30));
+
+        // segunda as 7h59 (antes da abertura)
         LocalDateTime antesDaAbertura = LocalDateTime.of(2025, 9, 8, 7, 59);
-        assertFalse(validador.estaNoHorarioClinica(antesDaAbertura));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> servico.agendar(p, antesDaAbertura, "Checkup")
+        );
+        assertTrue(repo.buscarPorId("p1-1").isEmpty());
 
-        // segunda as 18
+        // segunda as 18h (depois do fechamento)
         LocalDateTime depoisDoFechamento = LocalDateTime.of(2025, 9, 8, 18, 0);
-        assertFalse(validador.estaNoHorarioClinica(depoisDoFechamento));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> servico.agendar(p, depoisDoFechamento, "Consulta Tarde")
+        );
+        assertTrue(repo.buscarPorId("p1-2").isEmpty());
 
-        // domingo as 10
+        // domingo as 10h
         LocalDateTime domingo = LocalDateTime.of(2025, 9, 7, 10, 0);
-        assertFalse(validador.estaNoHorarioClinica(domingo));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> servico.agendar(p, domingo, "Consulta Domingo")
+        );
+        assertTrue(repo.buscarPorId("p1-3").isEmpty());
     }
 
 }
