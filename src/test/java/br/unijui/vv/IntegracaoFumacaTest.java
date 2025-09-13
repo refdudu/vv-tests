@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.*;
 import java.time.*;
 
-public class IntegracaoFumacaTeste {
+public class IntegracaoFumacaTest {
     @Test
     void caminhoBasicoDaBuildEhSaudavel() {
         Paciente p = new Paciente("p4", "Dora", LocalDate.now().minusYears(20));

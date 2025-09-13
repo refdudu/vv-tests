@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.*;
 import java.time.*;
 
-public class IntegracaoBottomUpTeste {
+public class IntegracaoBottomUpTest {
     @Test
     void deveValidarClusterIndependente() {
         ValidadorSimples v = new ValidadorSimples();
